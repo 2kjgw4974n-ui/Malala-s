@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <!-- Meta tags สำหรับติดตั้งลงหน้าจอหลักมือถือ (Add to Home Screen) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="กระปุกออมเงิน">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#FFF9F5">
+    
+    <!-- ไอคอนแอปแบบ SVG Data (น่ารักและไม่ต้องพึ่งไฟล์นอก) -->
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%23FF8FAB'/><text x='50%' y='58%' font-size='52' text-anchor='middle' dominant-baseline='middle'>🐷</text></svg>">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='26' fill='%23FF8FAB'/><text x='50%' y='58%' font-size='52' text-anchor='middle' dominant-baseline='middle'>🐷</text></svg>">
+
+    <title>กระปุกออมเงินน่ารัก | บาท & กีบ</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Mali (ลายมือน่ารัก อ่านง่าย) และ Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'cute': ['Mali', 'Prompt', 'sans-serif'],
+                        'sans': ['Prompt', 'Mali', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFF9F5',
+                        cocoa: '#4A3F35',
+                        'cocoa-light': '#8C7A6B',
+                        pinky: '#FF8FAB',
+                        'pinky-light': '#FFE5EC',
+                        minty: '#7AD1B8',
+                        'minty-light': '#E2F8F1',
+                        peachy: '#FFB88C',
+                        'peachy-light': '#FFF0E6',
+                        lavend: '#C5A3FF',
+                        'lavend-light': '#F3ECFF',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #FFF9F5;
+            color: #4A3F35;
+            font-family: 'Prompt', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            overscroll-behavior-y: contain;
+        }
+        .font-cute {
+            font-family: 'Mali', cursive, sans-serif;
+        }
+        /* เงานุ่มๆ สไตล์พาสเทล */
+        .soft-shadow {
+            box-shadow: 0 10px 25px -5px rgba(74, 63, 53, 0.06), 0 4px 10px -2px rgba(74, 63, 53, 0.03);
+        }
+        .soft-shadow-lg {
+            box-shadow: 0 18px 35px -10px rgba(255, 143, 171, 0.25), 0 8px 15px -5px rgba(74, 63, 53, 0.05);
+        }
+        .btn-bounce:active {
+            transform: scale(0.95);
+        }
+        /* ซ่อน Scrollbar */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* แอนิเมชันเปิด Modal */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes popIn {
+            from { transform: scale(0.9); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .animate-pop-in {
+            animation: popIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        /* ลายจุดพื้นหลังน่ารักๆ */
+        .bg-dots {
+            background-image: radial-gradient(#F3DFD4 1.2px, transparent 1.2px);
+            background-size: 22px 22px;
+        }
+    </style>
+</head>
+<body class="bg-dots min-h-screen flex justify-center">
+
+    <!-- คอนเทนเนอร์หลักขนาดมือถือ -->
+    <div class="w-full max-w-md min-h-screen bg-cream/90 relative pb-28 flex flex-col">
+
+        <!-- ส่วนหัว (Header) -->
+        <header class="px-5 pt-6 pb-3 flex items-center justify-between sticky top-0 z-20 bg-cream/90 backdrop-blur-md">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-pinky flex items-center justify-center text-white text-2xl shadow-md shadow-pinky/30">
+                    🐷
+                </div>
+                <div>
+                    <h1 class="font-cute font-bold text-lg text-cocoa leading-tight">กระปุกออมเงิน</h1>
+                    <p class="text-[11px] text-cocoa-light">เก็บหอมรอมริบ สองสกุลเงิน ✨</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- ปุ่มตั้งค่า / ล้างข้อมูล -->
+                <button onclick="openSettingsModal()" class="w-9 h-9 rounded-2xl bg-white soft-shadow flex items-center justify-center text-cocoa-light hover:text-pinky transition btn-bounce" aria-label="ตั้งค่า">
+                    <i class="fa-solid fa-gear text-sm"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- ป้ายอัตราแลกเปลี่ยน (กดแก้ไขได้ตลอดเวลา) -->
+        <div class="px-5 mb-3">
+            <button onclick="openRateModal()" class="w-full bg-white rounded-2xl px-4 py-2.5 soft-shadow flex items-center justify-between border border-pinky-light hover:border-pinky transition btn-bounce">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-xl bg-peachy-light text-peachy flex items-center justify-center text-xs">
+                        <i class="fa-solid fa-arrow-right-arrow-left"></i>
+                    </span>
+                    <div class="text-left">
+                        <p class="text-[10px] text-cocoa-light leading-none mb-0.5">อัตราแลกเปลี่ยนปัจจุบัน</p>
+                        <p class="font-cute font-semibold text-sm text-cocoa" id="rateDisplay">1 บาท = 650 กีบ</p>
+                    </div>
+                </div>
+                <span class="text-xs font-medium text-pinky bg-pinky-light px-2.5 py-1 rounded-full flex items-center gap-1">
+                    <i class="fa-solid fa-pen text-[10px]"></i> แก้ไข
+                </span>
+            </button>
+        </div>
+
+        <!-- การ์ดยอดเงินรวมทั้งหมด (Grand Total Card) -->
+        <section class="px-5 mb-4">
+            <div class="bg-gradient-to-br from-[#FF9BB3] via-[#FF8FAB] to-[#FF7A9E] rounded-3xl p-5 text-white soft-shadow-lg relative overflow-hidden">
+                <!-- ของตกแต่งวงกลมนุ่มๆ -->
+                <div class="absolute -top-6 -right-6 w-24 h-24 rounded-full bg-white/15"></div>
+                <div class="absolute -bottom-8 -left-4 w-28 h-28 rounded-full bg-white/10"></div>
+
+                <div class="relative z-10">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-xs font-medium text-white/90 flex items-center gap-1.5">
+                            <i class="fa-solid fa-sparkles"></i> ยอดเงินออมรวมทั้งหมด
+                        </span>
+                        <span class="text-[10px] bg-white/25 backdrop-blur-sm px-2.5 py-0.5 rounded-full">
+                            คำนวณอัตโนมัติ
+                        </span>
+                    </div>
+
+                    <!-- ยอดรวมคิดเป็นเงินบาท -->
+                    <div class="flex items-baseline gap-1.5 mt-1">
+                        <span class="text-3xl font-cute font-bold tracking-tight" id="grandTotalTHB">0</span>
+                        <span class="text-sm font-medium text-white/90">บาท</span>
+                    </div>
+
+                    <!-- ยอดรวมคิดเป็นเงินกีบ -->
+                    <div class="text-sm text-white/90 font-medium mt-0.5 flex items-center gap-1">
+                        <span>≈</span>
+                        <span id="grandTotalLAK" class="font-cute font-semibold">0</span>
+                        <span class="text-xs">กีบ</span>
+                    </div>
+
+                    <!-- แยกเงินจริงที่มีในกระปุกแต่ละสกุลเงิน -->
+                    <div class="grid grid-cols-2 gap-2.5 mt-4 pt-3 border-t border-white/25">
+                        <div class="bg-white/20 backdrop-blur-sm rounded-2xl px-3 py-2">
+                            <p class="text-[10px] text-white/85">🇹🇭 เงินบาทจริง</p>
+                            <p class="font-cute font-semibold text-sm leading-tight mt-0.5" id="actualTotalTHB">0 ฿</p>
+                        </div>
+                        <div class="bg-white/20 backdrop-blur-sm rounded-2xl px-3 py-2">
+                            <p class="text-[10px] text-white/85">🇱🇦 เงินกีบจริง</p>
+                            <p class="font-cute font-semibold text-sm leading-tight mt-0.5" id="actualTotalLAK">0 ₭</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ปุ่มลัด ฝากเงิน / ถอนเงิน -->
+        <section class="px-5 mb-5 grid grid-cols-2 gap-3">
+            <button onclick="openTxModal('deposit')" class="bg-minty text-white rounded-2xl py-3 px-4 soft-shadow flex items-center justify-center gap-2 font-cute font-semibold text-sm btn-bounce shadow-md shadow-minty/30">
+                <span class="w-7 h-7 rounded-xl bg-white/25 flex items-center justify-center">
+                    <i class="fa-solid fa-plus"></i>
+                </span>
+                ฝากเงิน
+            </button>
+            <button onclick="openTxModal('withdraw')" class="bg-white text-cocoa border border-peachy/50 rounded-2xl py-3 px-4 soft-shadow flex items-center justify-center gap-2 font-cute font-semibold text-sm btn-bounce hover:bg-peachy-light transition">
+                <span class="w-7 h-7 rounded-xl bg-peachy-light text-peachy flex items-center justify-center">
+                    <i class="fa-solid fa-minus"></i>
+                </span>
+                ถอนเงิน
+            </button>
+        </section>
+
+        <!-- เป้าหมายการออม 2 กระปุก (Shopping & Emergency) -->
+        <section class="px-5 mb-5">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+                <h2 class="font-cute font-semibold text-sm text-cocoa">กระปุกของฉัน</h2>
+                <span class="text-[11px] text-cocoa-light">แตะเพื่อกรองรายการ</span>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <!-- กระปุกซื้อของ -->
+                <div onclick="setFilter('shopping')" id="cardShopping" class="bg-white rounded-3xl p-4 soft-shadow cursor-pointer border-2 border-transparent hover:border-peachy/60 transition btn-bounce">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-peachy-light text-peachy flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-bag-shopping"></i>
+                        </div>
+                        <span class="text-[10px] font-medium text-peachy bg-peachy-light px-2 py-0.5 rounded-full">ซื้อของ</span>
+                    </div>
+                    <p class="font-cute font-semibold text-xs text-cocoa-light">เงินเก็บซื้อของ</p>
+                    <p class="font-cute font-bold text-base text-cocoa mt-0.5 leading-tight" id="shopTHB">0 ฿</p>
+                    <p class="text-[11px] text-cocoa-light mt-0.5" id="shopLAK">0 ₭</p>
+                    <div class="mt-2 pt-2 border-t border-gray-100 text-[10px] text-cocoa-light">
+                        รวม ≈ <span class="font-semibold text-cocoa" id="shopEquivTHB">0 ฿</span>
+                    </div>
+                </div>
+
+                <!-- กระปุกยามฉุกเฉิน -->
+                <div onclick="setFilter('emergency')" id="cardEmergency" class="bg-white rounded-3xl p-4 soft-shadow cursor-pointer border-2 border-transparent hover:border-minty/70 transition btn-bounce">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="w-10 h-10 rounded-2xl bg-minty-light text-minty flex items-center justify-center text-lg">
+                            <i class="fa-solid fa-shield-heart"></i>
+                        </div>
+                        <span class="text-[10px] font-medium text-minty bg-minty-light px-2 py-0.5 rounded-full">ฉุกเฉิน</span>
+                    </div>
+                    <p class="font-cute font-semibold text-xs text-cocoa-light">เงินเก็บยามฉุกเฉิน</p>
+                    <p class="font-cute font-bold text-base text-cocoa mt-0.5 leading-tight" id="emerTHB">0 ฿</p>
+                    <p class="text-[11px] text-cocoa-light mt-0.5" id="emerLAK">0 ₭</p>
+                    <div class="mt-2 pt-2 border-t border-gray-100 text-[10px] text-cocoa-light">
+                        รวม ≈ <span class="font-semibold text-cocoa" id="emerEquivTHB">0 ฿</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ประวัติรายการ (Transaction History) -->
+        <section class="px-5 flex-1">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h2 class="font-cute font-semibold text-sm text-cocoa">ประวัติการออม</h2>
+                <!-- แท็บกรองรายการ -->
+                <div class="flex bg-white p-1 rounded-2xl soft-shadow text-[11px] font-medium">
+                    <button onclick="setFilter('all')" id="tabAll" class="px-2.5 py-1 rounded-xl bg-pinky text-white transition">ทั้งหมด</button>
+                    <button onclick="setFilter('shopping')" id="tabShopping" class="px-2.5 py-1 rounded-xl text-cocoa-light transition">ซื้อของ</button>
+                    <button onclick="setFilter('emergency')" id="tabEmergency" class="px-2.5 py-1 rounded-xl text-cocoa-light transition">ฉุกเฉิน</button>
+                </div>
+            </div>
+
+            <!-- รายการธุรกรรม -->
+            <div id="txList" class="space-y-2.5 pb-4">
+                <!-- จะถูกเติมด้วย JavaScript -->
+            </div>
+
+            <!-- สถานะว่างเปล่า -->
+            <div id="emptyState" class="hidden bg-white rounded-3xl p-8 text-center soft-shadow mt-2">
+                <div class="text-4xl mb-2">🫙</div>
+                <p class="font-cute font-semibold text-sm text-cocoa">ยังไม่มีรายการเลย</p>
+                <p class="text-xs text-cocoa-light mt-1">ลองกดปุ่ม "ฝากเงิน" ด้านบนเพื่อเริ่มออมกันเถอะ!</p>
+            </div>
+        </section>
+
+        <!-- แถบเมนูด้านล่าง (Bottom Navigation Bar) -->
+        <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[calc(100%-2.5rem)] max-w-[400px] bg-white/95 backdrop-blur-md rounded-3xl px-4 py-2.5 soft-shadow flex items-center justify-around z-30 border border-pinky-light/60">
+            <button onclick="window.scrollTo({top:0, behavior:'smooth'})" class="flex flex-col items-center gap-0.5 text-pinky btn-bounce">
+                <i class="fa-solid fa-house text-base"></i>
+                <span class="text-[10px] font-medium">หน้าหลัก</span>
+            </button>
+
+            <button onclick="openTxModal('deposit')" class="w-12 h-12 -mt-6 rounded-2xl bg-gradient-to-br from-pinky to-[#FF7A9E] text-white flex items-center justify-center text-xl shadow-lg shadow-pinky/40 border-4 border-cream btn-bounce" aria-label="ฝากเงินด่วน">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+
+            <button onclick="openRateModal()" class="flex flex-col items-center gap-0.5 text-cocoa-light hover:text-pinky transition btn-bounce">
+                <i class="fa-solid fa-coins text-base"></i>
+                <span class="text-[10px] font-medium">เรทเงิน</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Modal 1: ฝากเงิน / ถอนเงิน -->
+    <div id="txModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-cocoa/40 backdrop-blur-[2px]">
+        <div class="w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl p-6 animate-slide-up sm:animate-pop-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-cute font-bold text-lg text-cocoa flex items-center gap-2" id="txModalTitle">
+                    <span class="w-8 h-8 rounded-xl bg-minty-light text-minty flex items-center justify-center text-sm">
+                        <i class="fa-solid fa-plus"></i>
+                    </span>
+                    ฝากเงินออม
+                </h3>
+                <button onclick="closeTxModal()" class="w-8 h-8 rounded-full bg-gray-100 text-cocoa-light flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- สลับ ฝาก / ถอน -->
+            <div class="grid grid-cols-2 gap-2 bg-cream p-1 rounded-2xl mb-4">
+                <button type="button" onclick="setTxType('deposit')" id="btnTypeDeposit" class="py-2 rounded-xl font-cute font-semibold text-sm bg-minty text-white transition">ฝากเงิน (+)</button>
+                <button type="button" onclick="setTxType('withdraw')" id="btnTypeWithdraw" class="py-2 rounded-xl font-cute font-semibold text-sm text-cocoa-light transition">ถอนเงิน (-)</button>
+            </div>
+
+            <form id="txForm" onsubmit="submitTx(event)" class="space-y-4">
+                <!-- เลือกกระปุกเป้าหมาย -->
+                <div>
+                    <label class="block text-xs font-medium text-cocoa-light mb-1.5">เลือกกระปุก</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="cursor-pointer">
+                            <input type="radio" name="goal" value="shopping" checked class="peer hidden">
+                            <div class="border-2 border-gray-100 peer-checked:border-peachy peer-checked:bg-peachy-light rounded-2xl p-2.5 flex items-center gap-2 transition">
+                                <span class="w-8 h-8 rounded-xl bg-peachy/20 text-peachy flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-bag-shopping"></i>
+                                </span>
+                                <span class="font-cute font-semibold text-xs text-cocoa">ซื้อของ</span>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer">
+                            <input type="radio" name="goal" value="emergency" class="peer hidden">
+                            <div class="border-2 border-gray-100 peer-checked:border-minty peer-checked:bg-minty-light rounded-2xl p-2.5 flex items-center gap-2 transition">
+                                <span class="w-8 h-8 rounded-xl bg-minty/20 text-minty flex items-center justify-center text-sm">
+                                    <i class="fa-solid fa-shield-heart"></i>
+                                </span>
+                                <span class="font-cute font-semibold text-xs text-cocoa">ยามฉุกเฉิน</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- เลือกสกุลเงิน & กรอกจำนวนเงิน -->
+                <div>
+                    <label class="block text-xs font-medium text-cocoa-light mb-1.5">สกุลเงินและจำนวน</label>
+                    <div class="flex gap-2">
+                        <select id="txCurrency" class="bg-cream border border-gray-200 rounded-2xl px-3 py-3 text-sm font-cute font-semibold text-cocoa focus:outline-none focus:border-pinky">
+                            <option value="THB">🇹🇭 บาท</option>
+                            <option value="LAK">🇱🇦 กีบ</option>
+                        </select>
+                        <input type="number" id="txAmount" inputmode="decimal" step="any" min="0.01" required placeholder="0" class="flex-1 bg-cream border border-gray-200 rounded-2xl px-4 py-3 text-lg font-cute font-bold text-cocoa focus:outline-none focus:border-pinky">
+                    </div>
+                    <p id="txPreviewEquiv" class="text-[11px] text-cocoa-light mt-1.5 pl-1">คิดเป็น ≈ 0 กีบ</p>
+                </div>
+
+                <!-- บันทึกช่วยจำ & วันที่ -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-cocoa-light mb-1">โน้ตสั้นๆ (ไม่บังคับ)</label>
+                        <input type="text" id="txNote" placeholder="เช่น ค่าขนมเหลือ" maxlength="40" class="w-full bg-cream border border-gray-200 rounded-2xl px-3.5 py-2.5 text-sm text-cocoa focus:outline-none focus:border-pinky">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-cocoa-light mb-1">วันที่</label>
+                        <input type="date" id="txDate" required class="w-full bg-cream border border-gray-200 rounded-2xl px-3.5 py-2.5 text-sm text-cocoa focus:outline-none focus:border-pinky">
+                    </div>
+                </div>
+
+                <button type="submit" id="txSubmitBtn" class="w-full py-3.5 rounded-2xl bg-minty text-white font-cute font-bold text-base shadow-md shadow-minty/30 btn-bounce mt-2">
+                    บันทึกรายการฝากเงิน
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal 2: แก้ไขอัตราแลกเปลี่ยน -->
+    <div id="rateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 bg-cocoa/40 backdrop-blur-[2px]">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 animate-pop-in">
+            <div class="flex items-center justify-between mb-3">
+                <h3 class="font-cute font-bold text-lg text-cocoa">แก้ไขอัตราแลกเปลี่ยน</h3>
+                <button onclick="closeRateModal()" class="w-8 h-8 rounded-full bg-gray-100 text-cocoa-light flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <p class="text-xs text-cocoa-light mb-4">เปลี่ยนเรทเงินได้ตลอดเวลา ยอดรวมทั้งหมดจะคำนวณใหม่อัตโนมัติค่ะ ✨</p>
+            
+            <div class="bg-cream rounded-2xl p-4 flex items-center justify-center gap-3 mb-4">
+                <span class="font-cute font-bold text-sm text-cocoa">1 บาท =</span>
+                <input type="number" id="rateInput" inputmode="decimal" step="any" min="1" class="w-28 bg-white border-2 border-pinky-light focus:border-pinky rounded-xl px-3 py-2 text-center font-cute font-bold text-lg text-pinky focus:outline-none">
+                <span class="font-cute font-bold text-sm text-cocoa">กีบ</span>
+            </div>
+
+            <div class="flex gap-2">
+                <button onclick="closeRateModal()" class="flex-1 py-2.5 rounded-2xl bg-gray-100 text-cocoa-light font-cute font-semibold text-sm">ยกเลิก</button>
+                <button onclick="saveRate()" class="flex-1 py-2.5 rounded-2xl bg-pinky text-white font-cute font-semibold text-sm shadow-md shadow-pinky/30 btn-bounce">บันทึกเรท</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal 3: ตั้งค่า / ล้างข้อมูล -->
+    <div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-5 bg-cocoa/40 backdrop-blur-[2px]">
+        <div class="w-full max-w-sm bg-white rounded-3xl p-6 animate-pop-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-cute font-bold text-lg text-cocoa">ตั้งค่าแอป</h3>
+                <button onclick="closeSettingsModal()" class="w-8 h-8 rounded-full bg-gray-100 text-cocoa-light flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="bg-cream rounded-2xl p-4 mb-4 text-xs text-cocoa-light space-y-1.5">
+                <p class="font-cute font-semibold text-cocoa text-sm">💡 วิธีติดตั้งไว้หน้าจอมือถือ</p>
+                <p>• เปิดไฟล์นี้ในเบราว์เซอร์ (Safari / Chrome)</p>
+                <p>• กดปุ่ม <b>แชร์ (Share)</b> หรือเมนู <b>จุดสามจุด</b></p>
+                <p>• เลือก <b>"เพิ่มไปยังหน้าจอโฮม"</b> (Add to Home Screen)</p>
+            </div>
+
+            <button onclick="confirmResetAll()" class="w-full py-3 rounded-2xl bg-red-50 text-red-500 border border-red-100 font-cute font-semibold text-sm flex items-center justify-center gap-2 hover:bg-red-100 transition btn-bounce">
+                <i class="fa-solid fa-trash-can"></i> ล้างข้อมูลทั้งหมด
+            </button>
+        </div>
+    </div>
+
+    <!-- Modal ยืนยันแบบน่ารัก (แทน confirm() ของเบราว์เซอร์) -->
+    <div id="confirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-5 bg-cocoa/45 backdrop-blur-[2px]">
+        <div class="w-full max-w-xs bg-white rounded-3xl p-6 text-center animate-pop-in">
+            <div class="text-4xl mb-2" id="confirmIcon">🥺</div>
+            <h4 class="font-cute font-bold text-base text-cocoa mb-1" id="confirmTitle">แน่ใจนะ?</h4>
+            <p class="text-xs text-cocoa-light mb-5" id="confirmDesc">คุณต้องการลบรายการนี้ใช่ไหม?</p>
+            <div class="flex gap-2">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-2xl bg-gray-100 text-cocoa-light font-cute font-semibold text-sm">ยกเลิก</button>
+                <button id="confirmOkBtn" class="flex-1 py-2.5 rounded-2xl bg-pinky text-white font-cute font-semibold text-sm btn-bounce">ยืนยัน</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast แจ้งเตือนสั้นๆ -->
+    <div id="toast" class="fixed top-6 left-1/2 -translate-x-1/2 z-[70] bg-cocoa text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-all duration-300">
+        บันทึกเรียบร้อยแล้ว!
+    </div>
+
+    <script>
+        // คีย์สำหรับเก็บข้อมูลใน localStorage
+        const STORAGE_KEY_TX = 'cute_savings_tx_v1';
+        const STORAGE_KEY_RATE = 'cute_savings_rate_v1';
+
+        // สถานะแอป
+        let transactions = [];
+        let exchangeRate = 650; // ค่าเริ่มต้น: 1 บาท = 650 กีบ
+        let currentFilter = 'all';
+        let currentTxType = 'deposit';
+        let pendingConfirmAction = null;
+
+        // โหลดข้อมูลเมื่อเปิดแอป
+        function initApp() {
+            try {
+                const savedRate = localStorage.getItem(STORAGE_KEY_RATE);
+                if (savedRate && !isNaN(parseFloat(savedRate)) && parseFloat(savedRate) > 0) {
+                    exchangeRate = parseFloat(savedRate);
+                }
+                const savedTx = localStorage.getItem(STORAGE_KEY_TX);
+                if (savedTx) {
+                    transactions = JSON.parse(savedTx);
+                }
+            } catch (e) {
+                console.error('ไม่สามารถโหลดข้อมูลจาก localStorage:', e);
+            }
+
+            // ตั้งค่าวันที่เริ่มต้นเป็นวันนี้
+            document.getElementById('txDate').value = getTodayISO();
+
+            // ผูกอีเวนต์คำนวณพรีวิวตอนพิมพ์จำนวนเงิน
+            document.getElementById('txAmount').addEventListener('input', updateTxPreview);
+            document.getElementById('txCurrency').addEventListener('change', updateTxPreview);
+
+            renderAll();
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY_TX, JSON.stringify(transactions));
+                localStorage.setItem(STORAGE_KEY_RATE, String(exchangeRate));
+            } catch (e) {
+                console.error('บันทึกข้อมูลไม่สำเร็จ:', e);
+            }
+        }
+
+        function getTodayISO() {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            return `${yyyy}-${mm}-${dd}`;
+        }
+
+        function formatNum(num, decimals = 0) {
+            return Number(num).toLocaleString('th-TH', {
+                minimumFractionDigits: 0,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        function formatDateThai(isoStr) {
+            if (!isoStr) return '';
+            const parts = isoStr.split('-');
+            if (parts.length !== 3) return isoStr;
+            const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+            const day = parseInt(parts[2], 10);
+            const month = months[parseInt(parts[1], 10) - 1] || '';
+            const year = (parseInt(parts[0], 10) + 543) % 100;
+            return `${day} ${month} ${year}`;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('opacity-0', '-translate-y-2');
+            t.classList.add('opacity-100', 'translate-y-0');
+            setTimeout(() => {
+                t.classList.remove('opacity-100', 'translate-y-0');
+                t.classList.add('opacity-0', '-translate-y-2');
+            }, 2200);
+        }
+
+        // คำนวณยอดเงินทั้งหมดและวาดหน้าจอใหม่
+        function renderAll() {
+            document.getElementById('rateDisplay').textContent = `1 บาท = ${formatNum(exchangeRate, 2)} กีบ`;
+
+            let totalTHB = 0, totalLAK = 0;
+            let shopTHB = 0, shopLAK = 0;
+            let emerTHB = 0, emerLAK = 0;
+
+            transactions.forEach(tx => {
+                const sign = tx.type === 'deposit' ? 1 : -1;
+                const amt = parseFloat(tx.amount) || 0;
+                const val = sign * amt;
+
+                if (tx.currency === 'THB') {
+                    totalTHB += val;
+                    if (tx.goal === 'shopping') shopTHB += val;
+                    else emerTHB += val;
+                } else {
+                    totalLAK += val;
+                    if (tx.goal === 'shopping') shopLAK += val;
+                    else emerLAK += val;
+                }
+            });
+
+            // ยอดรวมทั้งหมดเทียบเป็นบาทและกีบ
+            const grandTHB = totalTHB + (totalLAK / exchangeRate);
+            const grandLAK = (totalTHB * exchangeRate) + totalLAK;
+
+            document.getElementById('grandTotalTHB').textContent = formatNum(grandTHB, 2);
+            document.getElementById('grandTotalLAK').textContent = formatNum(grandLAK, 0);
+            document.getElementById('actualTotalTHB').textContent = `${formatNum(totalTHB, 2)} ฿`;
+            document.getElementById('actualTotalLAK').textContent = `${formatNum(totalLAK, 0)} ₭`;
+
+            // การ์ดกระปุกซื้อของ
+            document.getElementById('shopTHB').textContent = `${formatNum(shopTHB, 2)} ฿`;
+            document.getElementById('shopLAK').textContent = `${formatNum(shopLAK, 0)} ₭`;
+            document.getElementById('shopEquivTHB').textContent = `${formatNum(shopTHB + (shopLAK / exchangeRate), 2)} ฿`;
+
+            // การ์ดกระปุกยามฉุกเฉิน
+            document.getElementById('emerTHB').textContent = `${formatNum(emerTHB, 2)} ฿`;
+            document.getElementById('emerLAK').textContent = `${formatNum(emerLAK, 0)} ₭`;
+            document.getElementById('emerEquivTHB').textContent = `${formatNum(emerTHB + (emerLAK / exchangeRate), 2)} ฿`;
+
+            renderHistory();
+            updateFilterUI();
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            renderHistory();
+            updateFilterUI();
+        }
+
+        function updateFilterUI() {
+            const tabs = {
+                all: document.getElementById('tabAll'),
+                shopping: document.getElementById('tabShopping'),
+                emergency: document.getElementById('tabEmergency')
+            };
+            Object.keys(tabs).forEach(key => {
+                if (key === currentFilter) {
+                    tabs[key].className = 'px-2.5 py-1 rounded-xl bg-pinky text-white transition';
+                } else {
+                    tabs[key].className = 'px-2.5 py-1 rounded-xl text-cocoa-light transition hover:text-cocoa';
+                }
+            });
+
+            document.getElementById('cardShopping').classList.toggle('border-peachy', currentFilter === 'shopping');
+            document.getElementById('cardEmergency').classList.toggle('border-minty', currentFilter === 'emergency');
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('txList');
+            const emptyEl = document.getElementById('emptyState');
+
+            const filtered = transactions
+                .filter(tx => currentFilter === 'all' || tx.goal === currentFilter)
+                .sort((a, b) => (b.date.localeCompare(a.date)) || (b.createdAt - a.createdAt));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = '';
+                emptyEl.classList.remove('hidden');
+                return;
+            }
+
+            emptyEl.classList.add('hidden');
+            listEl.innerHTML = filtered.map(tx => {
+                const isDep = tx.type === 'deposit';
+                const isShop = tx.goal === 'shopping';
+                const iconBg = isShop ? 'bg-peachy-light text-peachy' : 'bg-minty-light text-minty';
+                const iconClass = isShop ? 'fa-bag-shopping' : 'fa-shield-heart';
+                const goalLabel = isShop ? 'ซื้อของ' : 'ยามฉุกเฉิน';
+                const currSymbol = tx.currency === 'THB' ? '฿' : '₭';
+                const amountColor = isDep ? 'text-[#2EB88A]' : 'text-[#F07167]';
+                const sign = isDep ? '+' : '-';
+                const noteText = tx.note ? tx.note : (isDep ? 'ฝากเงินออม' : 'ถอนเงินใช้');
+
+                return `
+                    <div class="bg-white rounded-2xl p-3.5 soft-shadow flex items-center gap-3 animate-pop-in">
+                        <div class="w-10 h-10 rounded-2xl ${iconBg} flex items-center justify-center text-base shrink-0">
+                            <i class="fa-solid ${iconClass}"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="font-cute font-semibold text-sm text-cocoa truncate">${escapeHTML(noteText)}</p>
+                            <p class="text-[11px] text-cocoa-light flex items-center gap-1.5 mt-0.5">
+                                <span>${goalLabel}</span>
+                                <span>•</span>
+                                <span>${formatDateThai(tx.date)}</span>
+                            </p>
+                        </div>
+                        <div class="text-right shrink-0">
+                            <p class="font-cute font-bold text-sm ${amountColor}">
+                                ${sign}${formatNum(tx.amount, tx.currency === 'THB' ? 2 : 0)} ${currSymbol}
+                            </p>
+                            <button onclick="askDeleteTx('${tx.id}')" class="text-[10px] text-cocoa-light/70 hover:text-red-400 transition mt-0.5">
+                                <i class="fa-solid fa-trash-can"></i> ลบ
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // จัดการ Modal ฝาก/ถอน
+        function openTxModal(type) {
+            setTxType(type);
+            document.getElementById('txAmount').value = '';
+            document.getElementById('txNote').value = '';
+            document.getElementById('txDate').value = getTodayISO();
+            updateTxPreview();
+            const modal = document.getElementById('txModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTxModal() {
+            const modal = document.getElementById('txModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setTxType(type) {
+            currentTxType = type;
+            const btnDep = document.getElementById('btnTypeDeposit');
+            const btnWdr = document.getElementById('btnTypeWithdraw');
+            const title = document.getElementById('txModalTitle');
+            const submitBtn = document.getElementById('txSubmitBtn');
+
+            if (type === 'deposit') {
+                btnDep.className = 'py-2 rounded-xl font-cute font-semibold text-sm bg-minty text-white transition';
+                btnWdr.className = 'py-2 rounded-xl font-cute font-semibold text-sm text-cocoa-light transition';
+                title.innerHTML = `<span class="w-8 h-8 rounded-xl bg-minty-light text-minty flex items-center justify-center text-sm"><i class="fa-solid fa-plus"></i></span> ฝากเงินออม`;
+                submitBtn.className = 'w-full py-3.5 rounded-2xl bg-minty text-white font-cute font-bold text-base shadow-md shadow-minty/30 btn-bounce mt-2';
+                submitBtn.textContent = 'บันทึกรายการฝากเงิน';
+            } else {
+                btnWdr.className = 'py-2 rounded-xl font-cute font-semibold text-sm bg-peachy text-white transition';
+                btnDep.className = 'py-2 rounded-xl font-cute font-semibold text-sm text-cocoa-light transition';
+                title.innerHTML = `<span class="w-8 h-8 rounded-xl bg-peachy-light text-peachy flex items-center justify-center text-sm"><i class="fa-solid fa-minus"></i></span> ถอนเงินออกไปใช้`;
+                submitBtn.className = 'w-full py-3.5 rounded-2xl bg-peachy text-white font-cute font-bold text-base shadow-md shadow-peachy/30 btn-bounce mt-2';
+                submitBtn.textContent = 'บันทึกรายการถอนเงิน';
+            }
+        }
+
+        function updateTxPreview() {
+            const amt = parseFloat(document.getElementById('txAmount').value) || 0;
+            const curr = document.getElementById('txCurrency').value;
+            const el = document.getElementById('txPreviewEquiv');
+            if (curr === 'THB') {
+                el.textContent = `คิดเป็น ≈ ${formatNum(amt * exchangeRate, 0)} กีบ`;
+            } else {
+                el.textContent = `คิดเป็น ≈ ${formatNum(amt / exchangeRate, 2)} บาท`;
+            }
+        }
+
+        function submitTx(e) {
+            e.preventDefault();
+            const amount = parseFloat(document.getElementById('txAmount').value);
+            if (!amount || amount <= 0) return;
+
+            const goal = document.querySelector('input[name="goal"]:checked').value;
+            const currency = document.getElementById('txCurrency').value;
+            const note = document.getElementById('txNote').value.trim();
+            const date = document.getElementById('txDate').value || getTodayISO();
+
+            const newTx = {
+                id: 'tx_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                type: currentTxType,
+                goal,
+                currency,
+                amount,
+                note,
+                date,
+                createdAt: Date.now()
+            };
+
+            transactions.push(newTx);
+            saveData();
+            closeTxModal();
+            renderAll();
+            showToast(currentTxType === 'deposit' ? 'ฝากเงินเรียบร้อยแล้ว เก่งมาก! 🎉' : 'บันทึกการถอนเงินเรียบร้อยค่ะ ✨');
+        }
+
+        // จัดการ Modal อัตราแลกเปลี่ยน
+        function openRateModal() {
+            document.getElementById('rateInput').value = exchangeRate;
+            const modal = document.getElementById('rateModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRateModal() {
+            const modal = document.getElementById('rateModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveRate() {
+            const val = parseFloat(document.getElementById('rateInput').value);
+            if (!val || val <= 0) {
+                showToast('กรุณากรอกอัตราแลกเปลี่ยนที่ถูกต้องนะคะ');
+                return;
+            }
+            exchangeRate = val;
+            saveData();
+            closeRateModal();
+            renderAll();
+            showToast(`อัปเดตเรทเป็น 1 บาท = ${formatNum(val, 2)} กีบ แล้วค่ะ`);
+        }
+
+        // จัดการ Modal ตั้งค่า
+        function openSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settingsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Modal ยืนยัน
+        function openConfirmModal(icon, title, desc, onConfirm) {
+            document.getElementById('confirmIcon').textContent = icon;
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmDesc').textContent = desc;
+            pendingConfirmAction = onConfirm;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            pendingConfirmAction = null;
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        document.getElementById('confirmOkBtn').addEventListener('click', () => {
+            if (typeof pendingConfirmAction === 'function') {
+                pendingConfirmAction();
+            }
+            closeConfirmModal();
+        });
+
+        function askDeleteTx(id) {
+            openConfirmModal('🗑️', 'ลบรายการนี้?', 'รายการที่ลบจะไม่สามารถกู้คืนได้นะคะ', () => {
+                transactions = transactions.filter(t => t.id !== id);
+                saveData();
+                renderAll();
+                showToast('ลบรายการเรียบร้อยแล้ว');
+            });
+        }
+
+        function confirmResetAll() {
+            closeSettingsModal();
+            openConfirmModal('🥺', 'ล้างข้อมูลทั้งหมด?', 'ประวัติการออมทั้งหมดจะหายไป แน่ใจนะคะ?', () => {
+                transactions = [];
+                saveData();
+                renderAll();
+                showToast('ล้างข้อมูลทั้งหมดเรียบร้อยแล้ว');
+            });
+        }
+
+        // เริ่มทำงานเมื่อโหลดหน้าเว็บเสร็จ
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
